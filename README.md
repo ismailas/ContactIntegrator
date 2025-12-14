@@ -162,20 +162,110 @@ ContactIntegrator/
 
 ## Deployment
 
-### Vercel (Recommended)
+### Vercel (Recommended for Easy Deployment)
 
 1. Push your code to GitHub
 2. Import project in Vercel
-3. Add environment variables
+3. Add environment variables in Vercel dashboard
 4. Deploy
+
+Vercel automatically handles:
+- HTTPS/SSL certificates
+- Custom domains
+- Environment variables
+- Automatic deployments on git push
+
+### Self-Hosted Server Deployment
+
+For deploying to your own server (VPS, cloud instance, etc.):
+
+#### Quick Start
+
+1. **Build the application:**
+```bash
+npm run build
+```
+
+2. **Set environment variables:**
+```bash
+export PORT=3000
+export NODE_ENV=production
+export NEXT_PUBLIC_APP_URL=http://your-server-ip:3000
+# Or with domain:
+# export NEXT_PUBLIC_APP_URL=https://yourdomain.com
+```
+
+3. **Start the production server:**
+```bash
+npm start
+```
+
+The app will run on the port specified by the `PORT` environment variable (default: 3000).
+
+#### Using PM2 (Recommended for Production)
+
+PM2 keeps your app running and automatically restarts it if it crashes:
+
+```bash
+# Install PM2
+npm install -g pm2
+
+# Start the app
+pm2 start npm --name "contact-integrator" -- start
+
+# Save PM2 configuration
+pm2 save
+
+# Setup PM2 to start on boot
+pm2 startup
+```
+
+#### Environment Variables for Production
+
+Create a `.env.production` file or set these environment variables:
+
+```env
+PORT=3000
+NODE_ENV=production
+NEXT_PUBLIC_APP_URL=https://yourdomain.com
+NOTION_REDIRECT_URI=https://yourdomain.com/api/auth/notion/callback
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+**Important:** Replace `yourdomain.com` with your actual domain or server IP address.
+
+#### Using a Reverse Proxy (Nginx)
+
+For production, use Nginx as a reverse proxy to handle SSL and serve on port 80/443:
+
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+For detailed deployment instructions, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ### Other Platforms
 
 The app can be deployed to any platform that supports Next.js:
-- Netlify
-- Railway
-- AWS Amplify
-- Self-hosted
+- **Netlify** - Similar to Vercel, supports Next.js
+- **Railway** - Simple deployment with automatic HTTPS
+- **AWS Amplify** - AWS-managed hosting
+- **Docker** - Containerize and deploy anywhere
+- **Self-hosted** - Your own server/VPS (see above)
 
 ## Troubleshooting
 
